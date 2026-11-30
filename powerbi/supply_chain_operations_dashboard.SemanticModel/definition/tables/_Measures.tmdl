@@ -4,7 +4,7 @@ table _Measures
 	measure 'Total Orders' =
 			
 			SUM('Delivery Performance'[total_orders])
-		formatString: 0
+		formatString: 0.0
 		lineageTag: 519728d7-a3b5-4bd8-8f1b-dce64a313b5a
 
 	measure 'Late Orders' =
@@ -43,7 +43,7 @@ table _Measures
 	measure 'Total Units Demanded' =
 			
 			SUM('Product Demand'[total_units_demanded])
-		formatString: 0
+		formatString: 0.0
 		lineageTag: 47ab7a43-b5e1-46d4-a434-73997f3c450a
 
 	measure 'Total Products' =
@@ -115,7 +115,7 @@ table _Measures
 	measure 'Total Customers' =
 			
 			DISTINCTCOUNT('Customer Analytics'[customer_id])
-		formatString: 0
+		formatString: 0.0
 		lineageTag: ccaefafb-7c13-42c6-9325-c833e5750c72
 
 	measure 'Total Customer Orders' =
@@ -137,7 +137,7 @@ table _Measures
 			    [Total Customers],
 			    'Customer Analytics'[purchase_group] = "Repeat-order customer"
 			)
-		formatString: 0
+		formatString: 0.0
 		lineageTag: 48c5f97d-8056-4dbd-ac3a-eddf630cba00
 
 	partition _Measures = m
