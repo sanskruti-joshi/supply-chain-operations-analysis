@@ -20,8 +20,7 @@
 *.abf binary
 
 # GitHub language detection for Power BI
-*.pbip linguist-language=JSON
-*.pbir linguist-language=JSON
-*.tmdl linguist-language=DAX
-*.dax linguist-language=DAX
-*.m linguist-language=PowerQuery
+*.pbip linguist-language=JSON linguist-detectable=true
+*.pbir linguist-language=JSON linguist-detectable=true
+*.tmdl linguist-language=TMDL linguist-detectable=true
+*.sql linguist-detectable=true
