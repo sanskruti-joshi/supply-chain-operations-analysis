@@ -140,6 +140,78 @@ table _Measures
 		formatString: 0.0
 		lineageTag: 48c5f97d-8056-4dbd-ac3a-eddf630cba00
 
+	measure 'Order Detail Total Orders' =
+			
+			COUNTROWS('Delivery Order Detail')
+		formatString: 0
+		lineageTag: 394704e2-bee4-4f61-aae9-5d881c7601fe
+
+	measure 'Order Detail Late Orders' =
+			
+			CALCULATE(
+			    [Order Detail Total Orders],
+			    'Delivery Order Detail'[delivery_status] = "Late delivery"
+			)
+		formatString: 0
+		lineageTag: 2a3b086d-b035-4c85-a7c2-ac9c22e6fe83
+
+	measure 'Order Detail Late Delivery Rate' =
+			
+			DIVIDE(
+			    [Order Detail Late Orders],
+			    CALCULATE(
+			        [Order Detail Total Orders],
+			        NOT ISBLANK('Delivery Order Detail'[delivery_status])
+			    )
+			)
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: 5eed46a0-0b0b-43ea-a4e6-8924a2132391
+
+	measure 'Average Shipping Duration Variance' =
+			
+			AVERAGE('Delivery Order Detail'[shipping_duration_variance])
+		formatString: 0.00
+		lineageTag: 1f6a138a-8fc0-45da-ac3d-9767767afb84
+
+	measure 'Average Actual Shipping Days' =
+			
+			AVERAGE('Delivery Order Detail'[days_for_shipping_real])
+		formatString: 0.00
+		lineageTag: 3879a4a5-3ef9-4330-ae68-6239837b20c5
+
+	measure 'Average Scheduled Shipping Days' =
+			
+			AVERAGE('Delivery Order Detail'[days_for_shipment_scheduled])
+		formatString: 0.00
+		lineageTag: 5901da2d-6570-4e74-aaf0-14b52f3fad49
+
+	measure 'Orders Exceeding Scheduled Duration' =
+			
+			CALCULATE(
+			    [Order Detail Total Orders],
+			    'Delivery Order Detail'[shipping_duration_variance] > 0
+			)
+		formatString: 0
+		lineageTag: 36bac73c-326e-4bc8-8f02-9e0491c3ad9e
+
+	measure 'Orders Matching Scheduled Duration' =
+			
+			CALCULATE(
+			    [Order Detail Total Orders],
+			    'Delivery Order Detail'[shipping_duration_variance] = 0
+			)
+		formatString: 0
+		lineageTag: e82d64aa-d554-490f-b15a-cf0d14af6514
+
+	measure 'Orders Below Scheduled Duration' =
+			
+			CALCULATE(
+			    [Order Detail Total Orders],
+			    'Delivery Order Detail'[shipping_duration_variance] < 0
+			)
+		formatString: 0
+		lineageTag: 830a5552-8e4c-418f-88f9-b6464368b43d
+
 	partition _Measures = m
 		mode: import
 		source =
