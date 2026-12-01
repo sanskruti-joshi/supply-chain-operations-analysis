@@ -196,6 +196,23 @@ SELECT
 FROM ranked;
 
 -- =========================================================
+-- View 6: Order-level delivery performance detail for Page 2 analysis.
+-- Grain: one row per customer_order; source delivery statuses are preserved.
+-- =========================================================
+CREATE OR REPLACE VIEW public.vw_delivery_performance_order_level AS
+SELECT
+    order_id,
+    order_date,
+    destination_region AS region,
+    market,
+    delivery_status,
+    actual_shipping_days AS days_for_shipping_real,
+    scheduled_shipping_days AS days_for_shipment_scheduled,
+    late_delivery_risk,
+    actual_shipping_days - scheduled_shipping_days AS shipping_duration_variance
+FROM public.customer_order;
+
+-- =========================================================
 -- Validation and reconciliation checks
 -- =========================================================
 
