@@ -1,12 +1,13 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "5febf8d018cfaa01b644",
   "position": {
     "x": 0,
     "y": 638.22439302565067,
     "z": 3000,
     "height": 188.39594990390947,
-    "width": 264.45643144420711
+    "width": 264.45643144420711,
+    "tabOrder": 3000
   },
   "visual": {
     "visualType": "cardVisual",

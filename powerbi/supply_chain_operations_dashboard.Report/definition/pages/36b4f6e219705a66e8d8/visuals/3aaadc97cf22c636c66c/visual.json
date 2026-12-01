@@ -3,7 +3,7 @@
   "name": "3aaadc97cf22c636c66c",
   "position": {
     "x": 312,
-    "y": 108,
+    "y": 120,
     "z": 1000,
     "height": 324,
     "width": 815.99999999999989,
@@ -105,7 +105,7 @@
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "15D"
+                  "Value": "10D"
                 }
               }
             },
@@ -153,7 +153,7 @@
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "14D"
+                  "Value": "17D"
                 }
               }
             },

@@ -9,7 +9,7 @@ model Model
 
 annotation __PBI_TimeIntelligenceEnabled = 1
 
-annotation PBI_QueryOrder = ["Customer Analytics","public vw_customer_demand_concentration","public vw_customer_repeat_purchase","Delivery Performance","Product Demand","_Measures"]
+annotation PBI_QueryOrder = ["Customer Analytics","public vw_customer_demand_concentration","public vw_customer_repeat_purchase","Delivery Performance","Product Demand","_Measures","Delivery Order Detail"]
 
 annotation PBI_ProTooling = ["DevMode"]
 
@@ -19,6 +19,8 @@ ref table LocalDateTable_90d6969a-2395-429d-ad48-89ebecb15642
 ref table 'Delivery Performance'
 ref table 'Product Demand'
 ref table _Measures
+ref table 'Delivery Order Detail'
+ref table LocalDateTable_aad6587c-568b-4bd5-b236-6da5155e46c9
 
 ref cultureInfo en-US
 

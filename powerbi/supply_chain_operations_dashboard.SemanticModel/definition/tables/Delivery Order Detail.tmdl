@@ -1,0 +1,101 @@
+table 'Delivery Order Detail'
+	lineageTag: aa2269b6-bde1-49f8-9f80-126c96e30fc7
+
+	column order_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 64468308-e12b-4ee4-908f-db2c707391ae
+		summarizeBy: none
+		sourceColumn: order_id
+
+		annotation SummarizationSetBy = User
+
+	column order_date
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 220eaa10-622c-4d3a-829b-59fb9f643b5b
+		summarizeBy: none
+		sourceColumn: order_date
+
+		variation Variation
+			isDefault
+			relationship: 9ebaad60-21c0-4d10-84af-4fff50048422
+			defaultHierarchy: LocalDateTable_aad6587c-568b-4bd5-b236-6da5155e46c9.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	column region
+		dataType: string
+		lineageTag: 2839583d-e331-4e00-894a-1f05ec14dcb4
+		summarizeBy: none
+		sourceColumn: region
+
+		annotation SummarizationSetBy = Automatic
+
+	column market
+		dataType: string
+		lineageTag: 35129278-00e4-41a6-b5a2-18e0e7e3a7d1
+		summarizeBy: none
+		sourceColumn: market
+
+		annotation SummarizationSetBy = Automatic
+
+	column delivery_status
+		dataType: string
+		lineageTag: c39877c4-279e-4872-94db-d64121f182ab
+		summarizeBy: none
+		sourceColumn: delivery_status
+
+		annotation SummarizationSetBy = Automatic
+
+	column days_for_shipping_real
+		dataType: int64
+		formatString: 0
+		lineageTag: 8f000cbe-2998-4294-bae6-1a842c79fed4
+		summarizeBy: none
+		sourceColumn: days_for_shipping_real
+
+		annotation SummarizationSetBy = User
+
+	column days_for_shipment_scheduled
+		dataType: int64
+		formatString: 0
+		lineageTag: 8959ebb9-d710-415f-bf03-b0e189a38e8a
+		summarizeBy: none
+		sourceColumn: days_for_shipment_scheduled
+
+		annotation SummarizationSetBy = User
+
+	column late_delivery_risk
+		dataType: int64
+		formatString: 0
+		lineageTag: ba9131ea-5cf0-4836-87ef-c82453f49c2c
+		summarizeBy: none
+		sourceColumn: late_delivery_risk
+
+		annotation SummarizationSetBy = User
+
+	column shipping_duration_variance
+		dataType: int64
+		formatString: 0
+		lineageTag: 83f66e7f-587b-456d-b741-3b2785fcf8ae
+		summarizeBy: none
+		sourceColumn: shipping_duration_variance
+
+		annotation SummarizationSetBy = User
+
+	partition 'Delivery Order Detail' = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("localhost:5432", "supply_chain_analytics"),
+				    public_vw_delivery_performance_order_level = Source{[Schema="public",Item="vw_delivery_performance_order_level"]}[Data],
+				    #"Filtered Rows" = Table.SelectRows(public_vw_delivery_performance_order_level, each true),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Filtered Rows",{{"late_delivery_risk", Int64.Type}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
