@@ -1,497 +1,274 @@
-# Power BI Dashboard — Implementation Summary
+# Supply Chain & Operations Intelligence
+## Delivery Performance and Business Overview
 
-## 1. Dashboard Overview
+**Tools:** PostgreSQL · SQL · Microsoft Power BI · DAX  
+**Current dashboard scope:** Executive Overview and Delivery Performance Analysis
 
-### Objective
+## 1. Project Overview
 
-Develop an interactive Power BI dashboard using SQL-derived reporting views to communicate findings from the supply chain and operations analysis.
+This project analyses order, delivery, product-demand, and customer-purchasing data to identify operational patterns relevant to supply chain performance. SQL is used for data preparation, validation, and analytical calculations; Power BI communicates the findings through an interactive report.
 
-The dashboard focuses on three analytical areas:
+The analysis addresses questions including:
+- How frequently are orders delivered late, and how does this vary by shipping mode and geography?
+- How closely does actual shipping duration match the scheduled duration?
+- How does delivery performance vary over time?
+- How concentrated is product demand across the product range?
+- What do repeat-purchase and order-frequency patterns reveal about customer purchasing behaviour?
 
-- Delivery Performance
-- Product Demand
-- Customer Analytics
+The current dashboard contains two completed pages. Product-demand and customer-analytics pages remain planned work and are not represented as completed dashboard deliverables.
 
-The report is designed to present business-relevant findings through appropriate visualisations, meaningful comparisons, and interactive filtering.
+## 2. Dataset and Analytical Scope
 
-### Technical Stack
+The relational dataset is stored in PostgreSQL.
 
-| Component | Technology |
+| Dataset component | Records | Analytical grain |
+|---|---:|---|
+| Customers | 20,652 | Customer |
+| Products | 118 | Product |
+| Orders | 65,752 | Order |
+| Order items | 180,519 | Order item |
+| Categories | 51 | Category |
+| Departments | 11 | Department |
+
+Delivery analysis is performed at **one row per order**. Order-item records are not joined into the delivery-level analysis, preventing duplicated order counts. The Power BI reporting datasets retain appropriate grains: shipping mode, individual order, product, and customer.
+
+## 3. Analytical Methodology
+
+### 3.1 Data preparation and validation
+
+SQL was used to profile and prepare the relational data, perform data-quality checks, derive analytical fields, and create reusable reporting views. Key outputs were validated against the underlying order and order-item records.
+
+The order-level delivery dataset includes delivery status, order date, market, region, actual shipping duration, scheduled shipping duration, and the late-delivery-risk indicator.
+
+### 3.2 Delivery performance measurement
+
+\[
+\text{Late Delivery Rate} =
+\frac{\text{Late Orders}}{\text{Orders with a recorded delivery status}}
+\]
+
+Missing delivery statuses are excluded from the denominator. Canceled orders remain in the denominator because they have a recorded status, but are reported separately and are not counted as late deliveries.
+
+### 3.3 Shipping-duration analysis
+
+\[
+\text{Shipping-Duration Variance} =
+\text{Actual Shipping Days} - \text{Scheduled Shipping Days}
+\]
+
+- Negative variance: actual shipping took fewer days than scheduled.
+- Zero variance: actual and scheduled durations matched.
+- Positive variance: actual shipping took longer than scheduled.
+
+The analysis examines the distribution of variance and the cumulative share of orders across one-day variance intervals.
+
+### 3.4 Comparative and time-based analysis
+
+Regional performance is compared using both late-delivery rates and order volumes. Dynamic ranking and a selected-market benchmark support comparisons within the current filter context.
+
+Monthly delivery rates are grouped by **order date**, not shipping date or delivery date. A weighted three-month rolling rate is displayed alongside the monthly rate.
+
+### 3.5 Product and customer analysis
+
+The wider SQL analysis also includes:
+- **ABC demand classification:** products classified by cumulative contribution to total unit demand.
+- **Customer purchasing analysis:** order frequency, repeat purchasing, recency, and demand concentration.
+
+These findings provide project context, while their dedicated Power BI pages remain future work.
+
+---
+
+## 4. Page 1 — Executive Overview
+
+The Executive Overview consolidates high-level indicators across delivery, product demand, and customer purchasing.
+
+### 4.1 Executive indicators
+
+| Indicator | Result |
+|---|---:|
+| Total orders | 65,752 |
+| Late-delivery rate | 54.82% |
+| Total units demanded | 384,079 |
+| Products | 118 |
+| Customers | 20,652 |
+| Repeat-purchase customers | 11,768 |
+
+### 4.2 Delivery outcomes by shipping mode
+
+| Shipping mode | Orders | Late orders | Late-delivery rate |
+|---|---:|---:|---:|
+| First Class | 10,079 | 9,602 | 95.27% |
+| Second Class | 12,778 | 9,803 | 76.72% |
+| Same Day | 3,571 | 1,648 | 46.15% |
+| Standard Class | 39,324 | 14,995 | 38.13% |
+
+First Class has the highest observed late-delivery rate, while Standard Class has the lowest. These are descriptive comparisons; the available analysis does not establish that shipping mode itself causes the delivery outcome.
+
+### 4.3 Product demand concentration
+
+| ABC class | Number of products | Share of unit demand |
+|---|---:|---:|
+| A | 7 | 78.74% |
+| B | 38 | 16.06% |
+| C | 73 | 5.19% |
+
+Only 7 of 118 products fall into Class A, yet they contribute 78.74% of total unit demand. This indicates a highly concentrated demand distribution and provides a basis for prioritising further product-level investigation.
+
+ABC classification is based on unit demand, not revenue, profitability, stock availability, or service criticality.
+
+### 4.4 Customer purchasing patterns
+
+| Customer measure | Result |
+|---|---:|
+| Total customers | 20,652 |
+| Customers with repeat orders | 11,768 |
+| Customers with exactly one order | 8,884 |
+| Average units per customer | Approximately 18.60 |
+
+Approximately 57.0% of customers placed more than one order, while 43.0% placed exactly one order. These figures describe observed order frequency; they should not be interpreted as a churn rate or evidence of customer loyalty.
+
+---
+
+## 5. Page 2 — Delivery Performance Analysis
+
+This page investigates delivery outcomes in greater detail through regional comparisons, shipping-duration variance, monthly late-delivery trends, and a comparison of actual versus scheduled shipping duration.
+
+### 5.1 Regional delivery performance
+
+Regional performance is assessed using late-delivery rate, late-order count, total order volume, and a dynamic rank. A market slicer allows the comparison to be examined within a selected market. The accompanying gauge displays the weighted late-delivery benchmark for that market.
+
+Selected results from the full dataset:
+
+| Region | Orders | Late orders | Late-delivery rate |
+|---|---:|---:|---:|
+| Central Africa | 556 | 320 | 57.55% |
+| East Africa | 613 | 348 | 56.77% |
+| South of USA | 1,345 | 753 | 55.99% |
+| West Asia | 2,022 | 1,132 | 55.98% |
+| Canada | 309 | 153 | 49.51% |
+
+**Interpretation**
+- Central Africa has the highest reported regional rate, at 57.55%.
+- Canada has the lowest reported rate, at 49.51%, but this is based on only 309 orders.
+- Regional percentages should be read alongside order volumes. Rates from smaller groups are more sensitive to a relatively small number of orders.
+- Market-level rates are much closer together: 54.13% to 55.30%, a spread of 1.17 percentage points.
+
+These comparisons do not control for shipping mode, order mix, or other possible explanatory factors.
+
+### 5.2 Shipping-duration variance distribution
+
+The distribution chart groups orders into one-day shipping-duration variance intervals and overlays the cumulative share of orders.
+
+| Variance interval start | Orders | Cumulative share |
+|---:|---:|---:|
+| -2 | 7,910 | 12.03% |
+| -1 | 7,877 | 24.01% |
+| 0 | 12,267 | 42.67% |
+| 1 | 22,120 | 76.31% |
+| 2 | 10,461 | 92.22% |
+| 3 | 2,553 | 96.10% |
+| 4 | 2,564 | 100.00% |
+
+The largest bin is the interval starting at +1 day, containing 22,120 orders (33.64% of all orders). The cumulative share reaches 76.31% by the end of this interval and 92.22% by the end of the interval starting at +2 days.
+
+The distribution is concentrated on the positive side of the variance scale, consistent with the overall finding that more orders took longer than scheduled than matched or beat their scheduled duration. Bin values represent interval starts, not exact individual variance values.
+
+### 5.3 Monthly late-delivery trend
+
+Monthly late-delivery rates are grouped by `order_date`. The chart displays the monthly rate alongside a weighted three-month rolling rate, with order counts and late-order counts available for context.
+
+Across 37 months from January 2015 through January 2018:
+- Lowest observed monthly late-delivery rate: **52.45%** in July 2016.
+- Highest observed monthly late-delivery rate: **57.28%** in June 2016.
+- Range: **4.83 percentage points**.
+
+The monthly series shows variation, but this range alone does not establish a persistent upward or downward trend, seasonality, or a cause of delivery delays. Since grouping uses order date, this should not be described as a trend by shipping date or delivery date.
+
+### 5.4 Actual versus scheduled shipping duration
+
+The comparison visual examines average actual shipping duration against scheduled duration across scheduled-duration groups. Overall results provide the reference point for interpreting the grouped comparison.
+
+| Measure | Result |
+|---|---:|
+| Orders with valid actual and scheduled durations | 65,752 |
+| Average actual shipping duration | 3.5009 days |
+| Average scheduled shipping duration | 2.9342 days |
+| Average variance | +0.5667 days |
+
+| Duration outcome | Orders | Share of orders |
+|---|---:|---:|
+| Actual duration exceeded schedule | 37,698 | 57.33% |
+| Actual duration matched schedule | 12,267 | 18.66% |
+| Actual duration was below schedule | 15,787 | 24.01% |
+
+Actual shipping duration was, on average, approximately 0.57 days longer than scheduled. More than half of orders (57.33%) exceeded their scheduled duration, while 24.01% took fewer days than scheduled and 18.66% matched the schedule.
+
+The grouped comparison is descriptive; it does not explain why the differences occur.
+
+### 5.5 Delivery-risk indicator alignment
+
+The available `late_delivery_risk` field was compared with observed delivery status as a descriptive consistency check.
+
+| Risk indicator | Observed outcome | Orders |
+|---|---|---:|
+| Risk 0 | Not late delivery | 26,849 |
+| Risk 0 | Shipping canceled | 2,855 |
+| Risk 1 | Late delivery | 36,048 |
+
+No other risk/status combinations were returned in the available cross-tab. Canceled orders are kept separate from disagreement analysis.
+
+This comparison demonstrates alignment in the available records; it is **not** a model evaluation. No predictive accuracy, generalisation performance, or independent validation claim is made for this indicator.
+
+---
+
+## 6. Consolidated Business Insights
+
+1. **Late delivery is a major observed operational issue.** More than half of all orders (54.82%) were classified as late.
+2. **Shipping-mode outcomes differ markedly.** First Class has a 95.27% late-delivery rate, compared with 38.13% for Standard Class. This warrants further investigation into order allocation, service definitions, and operational context before drawing causal conclusions.
+3. **Geographic variation is more pronounced at regional than market level.** Market rates occupy a narrow 1.17-percentage-point range, while regional rates show a wider spread. Smaller regional volumes require cautious interpretation.
+4. **Actual shipping duration frequently exceeds schedule.** The average positive variance is 0.57 days, and 57.33% of orders take longer than scheduled.
+5. **Product demand is concentrated.** Seven A-class products contribute 78.74% of unit demand, suggesting that product-level follow-up should consider the disproportionate contribution of a small number of products.
+6. **Repeat purchasing is common, but one-time purchasing is also substantial.** 56.98% of customers placed repeat orders, while 43.02% placed exactly one order. Further analysis is needed to understand the reasons behind these patterns.
+
+### Potential next investigations
+
+- Examine whether shipping-mode differences remain after controlling for market, region, and scheduled shipping duration.
+- Investigate the operational reasons behind positive shipping-duration variance, using shipment and delivery timestamps if available.
+- Examine product demand alongside stock availability and replenishment records, if those data can be obtained.
+- Explore repeat-purchase patterns by customer cohort and time period before making retention-related recommendations.
+
+---
+
+## 7. Limitations and Interpretation Boundaries
+
+- **Descriptive analysis:** Findings identify observed patterns and associations; they do not establish causation.
+- **Delivery denominator:** Missing delivery statuses are excluded from late-delivery-rate denominators. Canceled orders remain in the denominator, are reported separately, and are not counted as late.
+- **Geographic comparisons:** Regional and market rates do not control for shipping mode, order composition, or other potential confounders. Low-volume regions should be interpreted cautiously.
+- **Monthly grouping:** Monthly delivery analysis uses `order_date`, not shipping date or delivery date. Month-to-month variation does not establish seasonality.
+- **Risk indicator:** The `late_delivery_risk` comparison is descriptive and does not establish predictive-model accuracy.
+- **Inventory scope:** The data does not include stock-on-hand snapshots, stockout history, or replenishment history. The product analysis is demand-based and cannot establish actual inventory turnover, stockout rates, or inventory optimisation.
+- **Supplier scope:** Supplier identifiers and supplier-performance data are not available.
+- **Customer scope:** Repeat-purchase and recency measures describe recorded purchasing behaviour. They do not constitute a validated churn definition or churn prediction.
+- **Financial scope:** Financial KPI definitions and aggregation semantics have not been validated; revenue or profitability claims are outside the current scope.
+
+---
+
+## 8. Technical Implementation
+
+| Component | Technology / approach |
 |---|---|
 | Database | PostgreSQL 18.6 |
-| Database name | `supply_chain_analytics` |
 | Data preparation and analysis | SQL |
-| BI and visualisation | Microsoft Power BI Desktop |
-| Data connection | PostgreSQL — Import mode |
+| Reporting layer | Validated SQL views |
+| Business intelligence | Microsoft Power BI Desktop |
+| Calculations | DAX |
 | Power BI project format | PBIP |
-| Version control | Git / GitHub |
+| Version control | Git and GitHub |
 
----
+The Power BI report uses separate reporting datasets at appropriate grains and explicit DAX measures for key metrics. Dynamic regional ranking, selected-market benchmarking, cumulative distribution, and weighted rolling-rate calculations are used where they add analytical value.
 
-## 2. Data Model
+**Current dashboard pages**
+- Page 1 — Executive Overview
+- Page 2 — Delivery Performance Analysis
 
-### 2.1 Imported Reporting Tables
-
-The Power BI model currently contains four reporting tables.
-
-| Table | Source / Origin | Grain | Rows |
-|---|---|---|---:|
-| `Delivery Performance` | `vw_delivery_performance_by_mode` | Shipping mode | 4 |
-| `Delivery Order Detail` | `vw_delivery_performance_order_level` | Individual order | 65,752 |
-| `Product Demand` | `vw_product_demand_abc` | Product | 118 |
-| `Customer Analytics` | Merged customer reporting views | Customer | 20,652 |
-
-### 2.2 Customer Analytics Transformation
-
-The `Customer Analytics` table was created in Power Query by merging three customer-related SQL views.
-
-Transformation details:
-
-- Join key: `customer_id`
-- Join type: Left Outer
-- Supporting queries: Load disabled
-- Final output: One consolidated customer-level reporting table
-
-### 2.3 Delivery Order Detail
-
-A new SQL view was created specifically to support detailed delivery analysis.
-
-**SQL view:** `public.vw_delivery_performance_order_level`
-
-**SQL file:** `sql/11_views_and_reusable_metrics.sql`
-
-Source table: `public.customer_order`
-
-The view exposes:
-
-- `order_id`
-- `order_date`
-- `region`
-- `market`
-- `delivery_status`
-- `days_for_shipping_real`
-- `days_for_shipment_scheduled`
-- `late_delivery_risk`
-- `shipping_duration_variance`
-
-The calculated field is defined as:
-
-`days_for_shipping_real - days_for_shipment_scheduled`
-
-Interpretation:
-
-- Positive: Actual shipping took longer than scheduled.
-- Zero: Actual shipping duration matched the schedule.
-- Negative: Actual shipping took less time than scheduled.
-
-The view reads directly from `customer_order`, without joining `order_item`, preserving one row per order.
-
-**Validation results:**
-
-| Validation | Result |
-|---|---:|
-| Total rows | 65,752 |
-| Distinct order IDs | 65,752 |
-| Duplicate order IDs | 0 |
-| Null values across exposed columns | 0 |
-
-Shipping-duration validation:
-
-| Metric | Result |
-|---|---:|
-| Average actual shipping days | 3.5009 |
-| Average scheduled shipping days | 2.9342 |
-| Average shipping-duration variance | 0.5667 |
-| Actual exceeded schedule | 37,698 |
-| Actual matched schedule | 12,267 |
-| Actual was below schedule | 15,787 |
-
-All expected SQL baseline checks passed.
-
-### 2.4 Relationships and Model Structure
-
-The four reporting tables currently function as separate analytical reporting tables.
-
-There are no relationships between these tables.
-
-This is intentional in the current design because the dashboard sections use different analytical grains and are not intended to imply cross-table filtering.
-
-The `_Measures` table is used to organise DAX measures.
-
-### 2.5 Data Types and Summarisation
-
-The imported `Delivery Order Detail` table was reviewed and configured in Power BI.
-
-The `late_delivery_risk` field was checked as a binary indicator before conversion to Whole Number.
-
-Numeric identifiers and source-level numeric fields were configured to avoid unintended automatic summation where appropriate.
-
-Explicit DAX measures are used for aggregation.
-
----
-
-## 3. DAX Measures
-
-All measures are organised in the `_Measures` table.
-
-### 3.1 Delivery Performance
-
-Measures created and validated using the aggregated `Delivery Performance` table:
-
-| Measure | Purpose |
-|---|---|
-| Total Orders | Total number of orders |
-| Late Orders | Number of late deliveries |
-| On-Time Orders | Number of orders shipped on time |
-| Canceled Orders | Number of canceled orders |
-| Missing Status Orders | Number of orders with missing delivery status |
-| Late Delivery Rate | Late orders divided by orders with a recorded delivery status |
-
-The late-delivery denominator follows the SQL analytical definition: missing statuses are excluded, while canceled orders remain in the denominator and are not counted as late.
-
-### 3.2 Product Demand
-
-Measures created and validated:
-
-| Measure | Purpose |
-|---|---|
-| Total Units Demanded | Total quantity demanded |
-| Total Products | Number of distinct products |
-| Total Order Items | Number of order-item records |
-| A-Class Demand Share | Share of demand contributed by A-class products |
-| B-Class Demand Share | Share of demand contributed by B-class products |
-| C-Class Demand Share | Share of demand contributed by C-class products |
-
-### 3.3 Customer Analytics
-
-Measures created and validated:
-
-| Measure | Purpose |
-|---|---|
-| Total Customers | Total number of customers |
-| Total Customer Orders | Total recorded customer orders |
-| Average Units per Customer | Average purchased units per customer |
-| Repeat Purchase Customers | Number of customers with repeat orders |
-
-### 3.4 Delivery Order Detail
-
-The following measures were created and validated using the new order-level table.
-
-| Measure | Purpose |
-|---|---|
-| Order Detail Total Orders | Total orders in the current filter context |
-| Order Detail Late Orders | Number of late orders |
-| Order Detail Late Delivery Rate | Late-delivery rate using the established denominator |
-| Average Actual Shipping Days | Average actual shipping duration |
-| Average Scheduled Shipping Days | Average scheduled shipping duration |
-| Average Shipping Duration Variance | Average difference between actual and scheduled duration |
-| Orders Exceeding Scheduled Duration | Orders with positive shipping-duration variance |
-| Orders Matching Scheduled Duration | Orders with zero shipping-duration variance |
-| Orders Below Scheduled Duration | Orders with negative shipping-duration variance |
-
-**Validated baseline values:**
-
-| Measure | Expected value |
-|---|---:|
-| Order Detail Total Orders | 65,752 |
-| Order Detail Late Orders | 36,048 |
-| Order Detail Late Delivery Rate | 54.82% |
-| Average Actual Shipping Days | 3.50 |
-| Average Scheduled Shipping Days | 2.93 |
-| Average Shipping Duration Variance | 0.57 |
-| Orders Exceeding Scheduled Duration | 37,698 |
-| Orders Matching Scheduled Duration | 12,267 |
-| Orders Below Scheduled Duration | 15,787 |
-
-All measures matched the corresponding SQL analysis.
-
-### 3.5 Advanced DAX Concepts
-
-The dashboard development will incorporate intermediate-to-advanced DAX concepts where they improve analytical functionality.
-
-Concepts identified for use include:
-
-- `CALCULATE` — modifying filter context.
-- `DIVIDE` — safe percentage and ratio calculations.
-- `RANKX` — dynamic ranking.
-- `ALLSELECTED` — retaining external selections while modifying visual filter context.
-- Filter-context manipulation for dynamic benchmarks and comparisons.
-- Time-based calculations for monthly analysis, where supported by the available date fields.
-
-The intention is to use DAX to support meaningful comparisons, dynamic rankings, and contextual analysis rather than relying exclusively on basic aggregations.
-
----
-
-## 4. Dashboard Pages
-
-The planned dashboard contains four pages.
-
-### Page 1 — Executive Overview
-
-**Status: Implemented**
-
-Purpose: Provide a high-level overview of delivery performance, product demand, and customer purchasing activity.
-
-#### KPI Cards
-
-Five KPI cards:
-
-| KPI | Validated value |
-|---|---:|
-| Total Orders | ~65.8K |
-| Late Delivery Rate | 54.82% |
-| Total Units Demanded | ~384.1K |
-| Total Customers | ~20.7K |
-| Repeat Purchase Customers | ~11.8K |
-
-#### Visualisations
-
-**1. Late Delivery Rate by Shipping Mode**
-
-- Chart: Horizontal clustered bar chart.
-- Shows the observed late-delivery rate for each shipping mode.
-- Highlights differences between shipping modes.
-
-**2. Delivery Status Composition by Shipping Mode**
-
-- Chart: 100% stacked column chart.
-- Status categories: Late, On-Time, Advance, Cancelled.
-- Shows the composition of delivery outcomes across shipping modes.
-
-**3. Demand Distribution by ABC Class**
-
-- Chart: Donut chart.
-- Displays the proportion of total demand contributed by each ABC category.
-
-Validated distribution:
-
-| ABC Class | Demand Share |
-|---|---:|
-| A | 78.74% |
-| B | 16.06% |
-| C | 5.19% |
-
-**4. Customer Order Frequency Distribution**
-
-- Chart: Clustered column chart.
-- Displays customers across order-frequency bands:
-  - 1 order
-  - 2–3 orders
-  - 4–5 orders
-  - 6–10 orders
-  - More than 10 orders
-- Ascending category order configured using a numerical sort column.
-
----
-
-### Page 2 — Delivery Performance Analysis
-
-**Status: In Progress**
-
-Purpose: Investigate regional variation, shipping-duration performance, and changes in delivery outcomes over time.
-
-The page uses the order-level `Delivery Order Detail` table.
-
-#### Planned Visualisations
-
-**1. Late Delivery Rate by Region**
-
-- Chart: Horizontal clustered bar chart.
-- Axis: Region.
-- Value: Order Detail Late Delivery Rate.
-- Tooltips: Total orders, late orders, regional rank, and selected-region benchmark.
-- Sort: Descending late-delivery rate.
-
-SQL findings:
-
-- Central Africa: 57.55%.
-- East Africa: 56.77%.
-- South of USA: 55.99%.
-- Canada: 49.51%.
-
-Regional comparisons should account for order volume, particularly for smaller regions.
-
-Planned advanced DAX:
-
-- Dynamic regional ranking using `RANKX`.
-- Selected-region weighted benchmark using `CALCULATE` and `ALLSELECTED`.
-
-These two additional regional measures have been proposed but are not yet confirmed as implemented.
-
-**2. Shipping-Duration Variance Distribution**
-
-- Planned chart: Histogram or distribution chart.
-- Variable: Actual shipping days minus scheduled shipping days.
-- Purpose: Show how frequently orders are early, on schedule, or delayed relative to their scheduled duration.
-
-Interpretation:
-
-- Negative variance: Faster than scheduled.
-- Zero variance: Matched schedule.
-- Positive variance: Slower than scheduled.
-
-**3. Monthly Late-Delivery Rate**
-
-- Planned chart: Line chart.
-- X-axis: Order month.
-- Y-axis: Late-delivery rate.
-- Tooltips: Total orders and late orders.
-
-The monthly trend is grouped by `order_date`, not shipping or delivery date.
-
-**4. Actual versus Scheduled Shipping Duration**
-
-- Planned chart: Scatter chart.
-- X-axis: Scheduled shipping days.
-- Y-axis: Actual shipping days.
-- Detail: Individual order.
-- Reference line: Actual duration equals scheduled duration.
-
-Purpose: Examine the relationship between scheduled and actual shipping durations at order level.
-
----
-
-### Page 3 — Product Demand Analysis
-
-**Status: Planned**
-
-Purpose: Examine product-level demand distribution, product contribution, and demand patterns.
-
-Potential visualisations:
-
-- Product demand by product, category, or department.
-- ABC classification and demand contribution.
-- Monthly product demand trend.
-- Product demand concentration / Pareto analysis.
-
-The page will use the `Product Demand` reporting table.
-
-The final visualisation plan will be based on the available SQL output and must avoid repeating the ABC distribution already shown on Page 1.
-
-### Page 4 — Customer Analytics
-
-**Status: Planned**
-
-Purpose: Examine customer purchasing patterns, repeat purchasing behaviour, and demand concentration.
-
-Potential visualisations:
-
-- Customer purchasing frequency distribution.
-- Repeat versus one-order customer comparison.
-- Customer demand concentration.
-- Customer recency distribution.
-
-The page will use the `Customer Analytics` reporting table.
-
-The final visualisation plan will avoid duplicating the customer order-frequency distribution already shown on Page 1.
-
----
-
-## 5. Analytical Decisions and Limitations
-
-### 5.1 Delivery Performance
-
-- Missing delivery statuses are excluded from late-delivery-rate denominators.
-- Canceled orders remain in the denominator because they have a recorded status.
-- Canceled orders are reported separately and are not counted as late deliveries.
-- Canceled orders are excluded from risk/status disagreement classification.
-- Shipping-duration variance is calculated as actual shipping days minus scheduled shipping days.
-
-### 5.2 Late-Delivery Risk
-
-The `late_delivery_risk` field is an indicator.
-
-Its comparison with observed delivery status is descriptive and does not establish predictive accuracy or model performance.
-
-The available SQL analysis showed alignment between the indicator and observed delivery outcomes, with canceled orders handled separately.
-
-### 5.3 Geographic Comparisons
-
-Market and regional comparisons describe observed associations.
-
-They do not establish causation or control for other factors such as shipping mode, order volume, or customer composition.
-
-Regional percentages should be interpreted alongside their corresponding order volumes.
-
-### 5.4 Monthly Trends
-
-Monthly delivery trends use `order_date`.
-
-They should not be interpreted as trends by shipping date or delivery date.
-
-Observed month-to-month variation does not establish seasonality or a causal effect of calendar month on delivery performance.
-
-### 5.5 Customer Analytics
-
-Customer recency is calculated using a fixed historical reference date:
-
-`2018-01-31`
-
-It should not be interpreted as a continuously updated measure of current customer activity.
-
-### 5.6 Inventory and Supply Chain Limitations
-
-The available dataset does not provide all the information required for a complete inventory or supplier performance analysis.
-
-Unavailable or unvalidated information includes:
-
-- Stock-on-hand snapshots.
-- Stockout history.
-- Replenishment history.
-- Supplier identifiers and supplier performance.
-- A validated churn definition.
-- Validated financial KPI semantics.
-
-Consequently, the dashboard should not claim to measure actual stockout rates, inventory turnover, inventory optimisation, supplier performance, churn prediction, or validated financial KPIs.
-
-Demand-based product analysis should be distinguished from actual inventory management.
-
----
-
-## 6. Implementation Progress
-
-### Completed
-
-- [x] PostgreSQL reporting views developed and validated.
-- [x] Power BI PBIP project created.
-- [x] PostgreSQL connection established using Import mode.
-- [x] Delivery Performance table imported.
-- [x] Product Demand table imported.
-- [x] Customer Analytics table created through Power Query merges.
-- [x] `_Measures` table created.
-- [x] Delivery Performance DAX measures created and validated.
-- [x] Product Demand DAX measures created and validated.
-- [x] Customer Analytics DAX measures created and validated.
-- [x] Executive Overview page implemented.
-- [x] Customer order-frequency sorting configured.
-- [x] Order-level delivery SQL view created and validated.
-- [x] Delivery Order Detail table imported into Power BI.
-- [x] Delivery Order Detail data types and summarisation settings configured.
-- [x] Delivery Order Detail DAX measures created and validated.
-
-### In Progress
-
-- [ ] Delivery Performance Analysis page construction.
-- [ ] Regional ranking and benchmark DAX measures.
-- [ ] Regional comparison visual.
-- [ ] Shipping-duration variance distribution.
-- [ ] Monthly late-delivery trend.
-- [ ] Actual versus scheduled shipping-duration scatter chart.
-
-### Pending
-
-- [ ] Product Demand Analysis page.
-- [ ] Customer Analytics page.
-- [ ] Dashboard-wide interaction and filter validation.
-- [ ] Final formatting and consistency review.
-- [ ] Final project documentation review.
-
----
-
-## 7. Documentation Maintenance
-
-This document records the Power BI implementation and should be updated after each significant modelling or dashboard milestone.
-
-SQL documentation remains the source of truth for SQL analysis, query definitions, and SQL-level validation.
-
-This document records the corresponding Power BI implementation, including imported reporting tables, transformations, DAX measures, visualisations, and dashboard-specific decisions.
+Product Demand Analysis and Customer Analytics are planned future pages and are intentionally excluded from the completed-dashboard claims in this document.
