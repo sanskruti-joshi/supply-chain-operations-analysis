@@ -212,6 +212,115 @@ table _Measures
 		formatString: 0
 		lineageTag: 830a5552-8e4c-418f-88f9-b6464368b43d
 
+	measure 'Regional Late Delivery Rank' =
+			
+			RANKX(
+			    ALLSELECTED('Delivery Order Detail'[region]),
+			    [Order Detail Late Delivery Rate],
+			    ,
+			    DESC,
+			    DENSE
+			)
+		formatString: 0
+		lineageTag: b0fb7e99-b3f8-41bd-a25b-e47e4ef9f31d
+
+	measure 'Regional Late Delivery Benchmark' =
+			
+			CALCULATE(
+			    [Order Detail Late Delivery Rate],
+			    ALLSELECTED('Delivery Order Detail'[region])
+			)
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: 681b998f-0da8-423c-925d-1ca79e431b7f
+
+	measure 'Regional Rank Display' =
+			
+			IF(
+			    ISINSCOPE('Delivery Order Detail'[region]),
+			    [Regional Late Delivery Rank],
+			    BLANK()
+			)
+		formatString: 0
+		lineageTag: 74900124-1f20-46a3-93c7-2da641a6af09
+
+	measure 'Cumulative Order Percentage' =
+			
+			VAR CurrentBin =
+			    MAX('Delivery Order Detail'[Shipping Variance Bin])
+			VAR CumulativeOrders =
+			    CALCULATE(
+			        [Order Detail Total Orders],
+			        FILTER(
+			            ALLSELECTED('Delivery Order Detail'[Shipping Variance Bin]),
+			            'Delivery Order Detail'[Shipping Variance Bin] <= CurrentBin
+			        )
+			    )
+			VAR TotalSelectedOrders =
+			    CALCULATE(
+			        [Order Detail Total Orders],
+			        ALLSELECTED('Delivery Order Detail'[Shipping Variance Bin])
+			    )
+			RETURN
+			    DIVIDE(CumulativeOrders, TotalSelectedOrders)
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: c0cf743d-9c4a-4d04-ac61-6298b3d37d24
+
+	measure '3-Month Rolling Late Delivery Rate' =
+			VAR CurrentMonthKey =
+			    MAX('Delivery Order Detail'[Order Year-Month Sort])
+			VAR CurrentMonth =
+			    DATE(QUOTIENT(CurrentMonthKey, 100), MOD(CurrentMonthKey, 100), 1)
+			VAR WindowStart = EDATE(CurrentMonth, -2)
+			VAR RollingMonthKeys =
+			    FILTER(
+			        ALLSELECTED('Delivery Order Detail'[Order Year-Month Sort]),
+			        VAR MonthKey = 'Delivery Order Detail'[Order Year-Month Sort]
+			        VAR MonthDate = DATE(QUOTIENT(MonthKey, 100), MOD(MonthKey, 100), 1)
+			        RETURN MonthDate >= WindowStart && MonthDate <= CurrentMonth
+			    )
+			RETURN
+			    IF(
+			        NOT ISBLANK(CurrentMonthKey),
+			        CALCULATE(
+			            [Monthly Late Delivery Rate (SQL Baseline)],
+			            REMOVEFILTERS('Delivery Order Detail'[Order Year-Month]),
+			            TREATAS(RollingMonthKeys, 'Delivery Order Detail'[Order Year-Month Sort])
+			        )
+			    )
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: 5f2292cc-d856-424d-8faf-d4ef82dd5884
+
+	measure 'Order Detail Monthly Late Orders SQL' =
+			CALCULATE(
+			    [Order Detail Total Orders],
+			    FILTER(
+			        'Delivery Order Detail',
+			        UPPER(TRIM('Delivery Order Detail'[delivery_status])) = "LATE DELIVERY"
+			    )
+			)
+		formatString: 0
+		lineageTag: 70af3e78-2c11-4314-bdae-a4c51eb42a02
+
+	measure 'Order Detail Monthly Eligible Status Orders SQL' =
+			CALCULATE(
+			    [Order Detail Total Orders],
+			    FILTER(
+			        'Delivery Order Detail',
+			        NOT ISBLANK('Delivery Order Detail'[delivery_status])
+			            && LEN(TRIM('Delivery Order Detail'[delivery_status])) > 0
+			    )
+			)
+		formatString: 0
+		lineageTag: 7f1038c0-7e55-4f54-8f1e-3b7bb5b0a0f4
+
+	measure 'Monthly Late Delivery Rate (SQL Baseline)' =
+			DIVIDE(
+			    [Order Detail Monthly Late Orders SQL],
+			    [Order Detail Monthly Eligible Status Orders SQL]
+			)
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: 945bc464-26ae-42a8-8f8a-aa5b61dfed0c
+
 	partition _Measures = m
 		mode: import
 		source =

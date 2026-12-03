@@ -3,8 +3,8 @@ relationship cb47f550-c906-4fea-aa8b-1b2af32773a0
 	fromColumn: 'Customer Analytics'.most_recent_order_date
 	toColumn: LocalDateTable_90d6969a-2395-429d-ad48-89ebecb15642.Date
 
-relationship 9ebaad60-21c0-4d10-84af-4fff50048422
+relationship 101e9ed9-1d2b-4766-bd5d-ce76d4a2fe59
 	joinOnDateBehavior: datePartOnly
 	fromColumn: 'Delivery Order Detail'.order_date
-	toColumn: LocalDateTable_aad6587c-568b-4bd5-b236-6da5155e46c9.Date
+	toColumn: LocalDateTable_a2c88c87-e3a3-40ac-b6d8-a66cc79cd7a2.Date
 

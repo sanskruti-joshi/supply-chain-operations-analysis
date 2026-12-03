@@ -20,7 +20,7 @@ ref table 'Delivery Performance'
 ref table 'Product Demand'
 ref table _Measures
 ref table 'Delivery Order Detail'
-ref table LocalDateTable_aad6587c-568b-4bd5-b236-6da5155e46c9
+ref table LocalDateTable_a2c88c87-e3a3-40ac-b6d8-a66cc79cd7a2
 
 ref cultureInfo en-US
 

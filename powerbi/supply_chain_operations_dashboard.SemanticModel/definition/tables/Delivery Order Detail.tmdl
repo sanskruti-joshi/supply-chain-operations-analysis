@@ -12,17 +12,21 @@ table 'Delivery Order Detail'
 
 	column order_date
 		dataType: dateTime
-		formatString: General Date
+		formatString: Long Date
 		lineageTag: 220eaa10-622c-4d3a-829b-59fb9f643b5b
 		summarizeBy: none
 		sourceColumn: order_date
 
 		variation Variation
 			isDefault
-			relationship: 9ebaad60-21c0-4d10-84af-4fff50048422
-			defaultHierarchy: LocalDateTable_aad6587c-568b-4bd5-b236-6da5155e46c9.'Date Hierarchy'
+			relationship: 101e9ed9-1d2b-4766-bd5d-ce76d4a2fe59
+			defaultHierarchy: LocalDateTable_a2c88c87-e3a3-40ac-b6d8-a66cc79cd7a2.'Date Hierarchy'
+
+		changedProperty = DataType
 
 		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
 
 	column region
 		dataType: string
@@ -83,6 +87,62 @@ table 'Delivery Order Detail'
 		sourceColumn: shipping_duration_variance
 
 		annotation SummarizationSetBy = User
+
+		annotation __PBI_SemanticLinks = [{"LinkTarget":{"TableName":"Delivery Order Detail","TableItemName":"Shipping Variance Bin","ObjectType":4},"LinkType":"UsedInGroup"}]
+
+	column 'Shipping Variance Bin' =
+			IF(
+				ISBLANK('Delivery Order Detail'[shipping_duration_variance]),
+				BLANK(),
+				INT('Delivery Order Detail'[shipping_duration_variance])
+			)
+		formatString: 0
+		lineageTag: 0e228367-c335-4bfd-baed-c17d65215fcb
+		summarizeBy: none
+
+		extendedProperty GroupingMetadata =
+				{
+				  "version": 0,
+				  "groupedColumns": [
+				    {
+				      "Column": {
+				        "Expression": {
+				          "SourceRef": {
+				            "Entity": "Delivery Order Detail"
+				          }
+				        },
+				        "Property": "shipping_duration_variance"
+				      }
+				    }
+				  ],
+				  "binningMetadata": {
+				    "binSize": {
+				      "value": 1.0,
+				      "unit": 0
+				    }
+				  }
+				}
+
+		annotation GroupingDesignState = {"Version":0,"Sources":[{"Name":"d","Entity":"Delivery Order Detail"}],"GroupedColumns":[{"Column":{"Expression":{"SourceRef":{"Source":"d"}},"Property":"shipping_duration_variance"}}],"BinItem":{"Expression":{"Floor":{"Expression":{"Column":{"Expression":{"SourceRef":{"Source":"d"}},"Property":"shipping_duration_variance"}},"Size":1.0}}}}
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Order Year-Month' = FORMAT('Delivery Order Detail'[order_date], "yyyy-MM")
+		dataType: string
+		lineageTag: 136d3516-0d09-4ee3-a704-f4e8ae70b17d
+		summarizeBy: none
+		sortByColumn: 'Order Year-Month Sort'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Order Year-Month Sort' = YEAR('Delivery Order Detail'[order_date]) * 100 + MONTH('Delivery Order Detail'[order_date])
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 7c705243-6e55-4b89-b510-badf0860cbcf
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
 
 	partition 'Delivery Order Detail' = m
 		mode: import
